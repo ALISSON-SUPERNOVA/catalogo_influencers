@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { 
   X, 
   Upload, 
@@ -106,10 +106,9 @@ export default function AdminPanel({
   const [newAdminEmail, setNewAdminEmail] = useState("");
   const [newAdminPassword, setNewAdminPassword] = useState("");
   const [newAdminRole, setNewAdminRole] = useState("Editor");
-  const [adminAccounts, setAdminAccounts] = useState<{email: string, role: string}[]>([
-    { email: "max.rost@supernova.art.br", role: "Admin" },
-    { email: "alisson.silva@supernova.art.br", role: "Admin" }
-  ]);
+  const [adminAccounts, setAdminAccounts] = useState<{email: string, role: string, deve_trocar_senha: boolean}[]>([]);
+  const [accountsLoading, setAccountsLoading] = useState(false);
+  const [accountsError, setAccountsError] = useState("");
   const [accountStatus, setAccountStatus] = useState("");
   const [isCreatingAccount, setIsCreatingAccount] = useState(false);
 
@@ -195,7 +194,7 @@ export default function AdminPanel({
           const resData = await response.json();
           setCsvProgress(100);
           setCsvStatus('success');
-          setCsvFeedback(`${resData.count} influenciadores processados com sucesso no banco de dados.`);
+          setCsvFeedback(`${resData.created} perfil(is) novo(s) criado(s) e ${resData.updated} perfil(is) já existente(s) atualizado(s).`);
           await onRefreshData();
         } else {
           const errRes = await response.json();
@@ -383,6 +382,28 @@ export default function AdminPanel({
   // -----------------------------------------------------
   // NEW ADMINISTRATIVE ACCOUNTS
   // -----------------------------------------------------
+  const fetchAdminAccounts = async () => {
+    setAccountsLoading(true);
+    setAccountsError("");
+    try {
+      const response = await fetch("/api/admin/list-accounts");
+      const result = await response.json();
+      if (response.ok && result.success) {
+        setAdminAccounts(result.accounts);
+      } else {
+        setAccountsError(result.error || "Falha ao carregar a lista de contas.");
+      }
+    } catch (err) {
+      setAccountsError("Erro de comunicação ao carregar a lista de contas.");
+    } finally {
+      setAccountsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchAdminAccounts();
+  }, []);
+
   const handleCreateAccount = async (e: React.FormEvent) => {
     e.preventDefault();
     setAccountStatus("");
@@ -401,13 +422,13 @@ export default function AdminPanel({
       const response = await fetch("/api/admin/create-account", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: newAdminEmail, password: newAdminPassword })
+        body: JSON.stringify({ email: newAdminEmail, password: newAdminPassword, role: newAdminRole })
       });
       const result = await response.json();
 
       if (response.ok && result.success) {
-        setAdminAccounts([...adminAccounts, { email: newAdminEmail, role: newAdminRole }]);
-        setAccountStatus(`Conta para ${newAdminEmail} criada com sucesso no Supabase Auth.`);
+        await fetchAdminAccounts();
+        setAccountStatus(`Conta para ${newAdminEmail} criada com sucesso. A pessoa vai precisar trocar a senha provisória no primeiro acesso.`);
         setNewAdminEmail("");
         setNewAdminPassword("");
       } else {
@@ -1251,14 +1272,30 @@ export default function AdminPanel({
               {/* Accounts list */}
               <div className="space-y-2">
                 <label className="text-xs font-semibold uppercase tracking-wider font-sans text-ink-soft">Membros de Equipe</label>
-                <p className="text-[10px] text-ink-soft">Lista local desta sessão — contas são reais no Supabase Auth.</p>
+                <p className="text-[10px] text-ink-soft">Contas reais do Supabase Auth com acesso a este painel.</p>
+                {accountsError && (
+                  <p className="text-[10px] text-red-700 bg-red-50 border border-red-300 rounded-lg px-2 py-1">{accountsError}</p>
+                )}
                 <div className="bg-canvas border border-line rounded-lg divide-y divide-line">
+                  {accountsLoading && (
+                    <div className="p-3 text-xs text-ink-soft">Carregando...</div>
+                  )}
+                  {!accountsLoading && adminAccounts.length === 0 && !accountsError && (
+                    <div className="p-3 text-xs text-ink-soft">Nenhuma conta encontrada.</div>
+                  )}
                   {adminAccounts.map((account, i) => (
                     <div key={i} className="p-3 flex justify-between items-center text-xs">
                       <span className="font-semibold text-ink">{account.email}</span>
-                      <span className="px-2 py-0.5 bg-canvas-muted border border-line rounded-lg font-sans text-[9px] uppercase font-semibold text-ink">
-                        {account.role}
-                      </span>
+                      <div className="flex items-center gap-2">
+                        {account.deve_trocar_senha && (
+                          <span className="px-2 py-0.5 bg-accent/10 border border-accent/20 rounded-lg font-sans text-[9px] uppercase font-semibold text-accent">
+                            Aguardando troca de senha
+                          </span>
+                        )}
+                        <span className="px-2 py-0.5 bg-canvas-muted border border-line rounded-lg font-sans text-[9px] uppercase font-semibold text-ink">
+                          {account.role}
+                        </span>
+                      </div>
                     </div>
                   ))}
                 </div>

@@ -210,7 +210,8 @@ app.post("/api/admin/login", async (req, res) => {
 
   if (!error && data.user) {
     delete loginAttempts[ip];
-    return res.json({ success: true, token: "session_token_supernova_max_rost" });
+    const mustChangePassword = !!data.user.app_metadata?.deve_trocar_senha;
+    return res.json({ success: true, token: "session_token_supernova_max_rost", mustChangePassword });
   }
 
   // Record failure
@@ -257,9 +258,16 @@ app.post("/api/admin/change-password", async (req, res) => {
   res.json({ success: true, message: "Senha atualizada com sucesso." });
 });
 
-// Create a new team member account (Adicionar Admin) via Supabase Auth Admin API
+// app_metadata.app scopes the shared Supabase project's user list down to accounts that
+// belong to this app (only settable via the Admin API, never by the user themselves).
+const APP_TAG = "catalogo_influenciadores";
+
+// Create a new team member account (Adicionar Admin) via Supabase Auth Admin API.
+// Every account created here is born with deve_trocar_senha: true — accounts that
+// existed before this feature are never retroactively flagged (see the one-time backfill
+// that only tags them with app_metadata.app, not deve_trocar_senha).
 app.post("/api/admin/create-account", async (req, res) => {
-  const { email, password } = req.body;
+  const { email, password, role } = req.body;
 
   if (!email || !email.includes("@")) {
     return res.status(400).json({ success: false, error: "Insira um endereço de e-mail válido." });
@@ -268,7 +276,12 @@ app.post("/api/admin/create-account", async (req, res) => {
     return res.status(400).json({ success: false, error: "A senha deve conter pelo menos 6 caracteres." });
   }
 
-  const { data, error } = await supabaseAuth.auth.admin.createUser({ email, password, email_confirm: true });
+  const { data, error } = await supabaseAuth.auth.admin.createUser({
+    email,
+    password,
+    email_confirm: true,
+    app_metadata: { app: APP_TAG, role: role || "Editor", deve_trocar_senha: true }
+  });
 
   if (error) {
     if (error.message.toLowerCase().includes("already been registered") || (error as any).code === "email_exists") {
@@ -278,6 +291,53 @@ app.post("/api/admin/create-account", async (req, res) => {
   }
 
   res.json({ success: true, user: { id: data.user?.id, email: data.user?.email } });
+});
+
+// List team members that belong to this app — filters the shared Supabase project's
+// full user list (other Supers apps share this same project) down by app_metadata.app.
+app.get("/api/admin/list-accounts", async (_req, res) => {
+  const { data, error } = await supabaseAuth.auth.admin.listUsers();
+  if (error) {
+    return res.status(500).json({ success: false, error: error.message });
+  }
+
+  const accounts = (data.users as any[])
+    .filter(u => u.app_metadata?.app === APP_TAG)
+    .map(u => ({
+      email: u.email,
+      role: u.app_metadata?.role || "Admin",
+      deve_trocar_senha: !!u.app_metadata?.deve_trocar_senha,
+      created_at: u.created_at
+    }))
+    .sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime());
+
+  res.json({ success: true, accounts });
+});
+
+// Mandatory first-login password change. Re-verifies the current (provisional) password
+// via signInWithPassword before allowing the update — same pattern as change-password —
+// then sets the new password and clears deve_trocar_senha in one call.
+app.post("/api/admin/force-password-change", async (req, res) => {
+  const { email, currentPassword, newPassword } = req.body;
+
+  if (!newPassword || newPassword.length < 6) {
+    return res.status(400).json({ success: false, error: "A nova senha deve ter pelo menos 6 caracteres." });
+  }
+
+  const { data, error } = await supabaseAuth.auth.signInWithPassword({ email, password: currentPassword });
+  if (error || !data.user) {
+    return res.status(401).json({ success: false, error: "Sessão expirada. Faça login novamente." });
+  }
+
+  const { error: updateError } = await supabaseAuth.auth.admin.updateUserById(data.user.id, {
+    password: newPassword,
+    app_metadata: { ...data.user.app_metadata, deve_trocar_senha: false }
+  });
+  if (updateError) {
+    return res.status(500).json({ success: false, error: updateError.message });
+  }
+
+  res.json({ success: true });
 });
 
 // Upload/replace own admin profile photo (Meu Perfil) — base64 data URL in the body
