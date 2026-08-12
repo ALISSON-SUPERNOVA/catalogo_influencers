@@ -17,7 +17,8 @@ interface FilterPanelProps {
   absoluteMaxFollowers: number;
 
   searchQuery: string;
-  setSearchQuery: (q: string) => void;
+  searchInput: string;
+  setSearchInput: (q: string) => void;
 
   onOpenAdmin: () => void;
   isAdminLoggedIn: boolean;
@@ -68,7 +69,8 @@ export default function FilterPanel({
   setMinFollowers,
   absoluteMaxFollowers,
   searchQuery,
-  setSearchQuery,
+  searchInput,
+  setSearchInput,
   onOpenAdmin,
   isAdminLoggedIn,
   adminEmail,
@@ -81,7 +83,6 @@ export default function FilterPanel({
   showBetOnly,
   setShowBetOnly
 }: FilterPanelProps) {
-  const [localSearch, setLocalSearch] = useState(searchQuery);
   const [collapsed, setCollapsed] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(true);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
@@ -109,17 +110,6 @@ export default function FilterPanel({
       onOpenAdmin();
     }
   };
-
-  // Client-side 300ms Debounce for text search
-  useEffect(() => {
-    const handler = setTimeout(() => {
-      setSearchQuery(localSearch);
-    }, 300);
-
-    return () => {
-      clearTimeout(handler);
-    };
-  }, [localSearch, setSearchQuery]);
 
   const toggleCategory = (cat: string) => {
     if (selectedCategories.includes(cat)) {
@@ -297,14 +287,14 @@ export default function FilterPanel({
                   <div className="relative">
                     <input
                       type="text"
-                      value={localSearch}
-                      onChange={(e) => setLocalSearch(e.target.value)}
+                      value={searchInput}
+                      onChange={(e) => setSearchInput(e.target.value)}
                       placeholder="Nome ou nicho..."
                       className="w-full bg-canvas-subtle border border-line rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-accent transition-all duration-150 placeholder:italic text-ink font-medium"
                     />
                     <div className="absolute right-3 top-1/2 -translate-y-1/2 flex gap-1">
-                      <div className={`w-1.5 h-1.5 bg-ink rounded-full ${localSearch !== searchQuery ? 'animate-pulse' : 'opacity-40'}`}></div>
-                      <div className={`w-1.5 h-1.5 bg-ink rounded-full delay-75 ${localSearch !== searchQuery ? 'animate-pulse' : 'opacity-40'}`}></div>
+                      <div className={`w-1.5 h-1.5 bg-ink rounded-full ${searchInput !== searchQuery ? 'animate-pulse' : 'opacity-40'}`}></div>
+                      <div className={`w-1.5 h-1.5 bg-ink rounded-full delay-75 ${searchInput !== searchQuery ? 'animate-pulse' : 'opacity-40'}`}></div>
                     </div>
                   </div>
                 </section>

@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
-import { SlidersHorizontal, RefreshCw, Layers, ShieldCheck, Heart, AlertTriangle, Database, ShieldAlert } from "lucide-react";
+import { SlidersHorizontal, RefreshCw, Layers, ShieldCheck, Heart, AlertTriangle, Database, ShieldAlert, Search } from "lucide-react";
 import { Influencer, normalizeCategory } from "./types";
 import FilterPanel from "./components/FilterPanel";
 import InfluencerCard from "./components/InfluencerCard";
@@ -22,6 +22,10 @@ export default function App() {
   const [maxPrice, setMaxPrice] = useState<number>(20000);
   const [minFollowers, setMinFollowers] = useState<number>(0);
   const [searchQuery, setSearchQuery] = useState("");
+  // Raw live text — shared by the header quick-search and the sidebar's "Refinar busca"
+  // field, so typing in either one updates both. searchQuery (above) is the debounced
+  // value the actual filtering logic reacts to.
+  const [searchInput, setSearchInput] = useState("");
   const [sortBy, setSortBy] = useState("followers_desc");
 
   // Selection & UI views state
@@ -65,6 +69,14 @@ export default function App() {
       setSortBy("followers_desc");
     }
   }, [showCompetitors, sortBy]);
+
+  // Client-side 300ms debounce for text search, shared by both search inputs
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setSearchQuery(searchInput);
+    }, 300);
+    return () => clearTimeout(handler);
+  }, [searchInput]);
 
   // Load Influencers list on Mount
   const fetchInfluencers = async () => {
@@ -316,6 +328,8 @@ export default function App() {
       if (sortBy === "price_asc") return a.preco_estimado - b.preco_estimado;
       if (sortBy === "price_desc") return b.preco_estimado - a.preco_estimado;
       if (sortBy === "engagement_desc") return b.engajamento - a.engajamento;
+      if (sortBy === "name_asc") return (a.nome || "").localeCompare(b.nome || "", "pt-BR");
+      if (sortBy === "name_desc") return (b.nome || "").localeCompare(a.nome || "", "pt-BR");
       return 0;
     });
   }, [influencers, searchQuery, selectedCategories, selectedTiers, selectedSocials, minFollowers, maxPrice, sortBy, activeTab, showCompetitors, showBetOnly]);
@@ -352,7 +366,8 @@ export default function App() {
           setMinFollowers={setMinFollowers}
           absoluteMaxFollowers={absoluteMaxFollowers}
           searchQuery={searchQuery}
-          setSearchQuery={setSearchQuery}
+          searchInput={searchInput}
+          setSearchInput={setSearchInput}
           onOpenAdmin={() => setIsAdminOpen(true)}
           isAdminLoggedIn={isAdminLoggedIn}
           adminEmail={adminEmail}
@@ -370,35 +385,50 @@ export default function App() {
         <main className="flex-1 flex flex-col h-full bg-canvas-subtle overflow-hidden border-t md:border-t-0 border-line">
 
           {/* Header Bar */}
-          <header className="h-16 border-b border-line flex items-center justify-between px-8 bg-canvas shrink-0">
-            <div className="flex items-center gap-4">
-              <span className="text-[11px] font-semibold tracking-wider font-sans text-ink">
+          <header className="min-h-[68px] border-b border-line flex flex-wrap items-center justify-between gap-3 px-6 lg:px-8 py-3 bg-canvas shrink-0">
+            <div className="flex items-center gap-3 shrink-0">
+              <span className="text-[11px] font-semibold tracking-wider font-sans text-ink whitespace-nowrap">
                 {activeTab === "favoritos" ? "FAVORITOS" : "CATÁLOGO DINÂMICO"}
               </span>
 
               {/* Force APIFY Triggering feedback message */}
               {syncMessage && (
-                <div className="hidden lg:flex items-center gap-1.5 px-3 py-1 bg-canvas border border-line rounded-lg shadow-soft text-[10px] font-sans font-semibold animate-pulse">
+                <div className="hidden xl:flex items-center gap-1.5 px-3 py-1 bg-canvas border border-line rounded-lg shadow-soft text-[10px] font-sans font-semibold animate-pulse shrink-0">
                   <span className="w-1.5 h-1.5 rounded-full bg-green-500"></span>
                   <span>{syncMessage}</span>
                 </div>
               )}
             </div>
 
-            <div className="flex items-center gap-6">
+            {/* Quick search — always visible here, independent of the sidebar's collapsed
+                state; feeds the same debounced searchQuery as the "Refinar busca" field. */}
+            <div className="relative flex-1 min-w-[180px] max-w-md">
+              <Search className="w-3.5 h-3.5 text-ink-soft absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="text"
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
+                placeholder="Buscar por nome ou nicho..."
+                className="w-full bg-canvas-subtle border border-line rounded-lg pl-9 pr-3 py-2 text-xs font-sans font-medium focus:outline-none focus:ring-1 focus:ring-accent transition-all duration-150 placeholder:italic text-ink"
+              />
+            </div>
+
+            <div className="flex items-center gap-4 shrink-0">
               {isAdminLoggedIn && (
                 <button
                   onClick={handleForceApifySync}
                   disabled={isSyncing}
-                  className="px-3.5 py-2 rounded-lg bg-accent text-white hover:bg-accent-ink text-[10px] font-semibold uppercase tracking-wider flex items-center gap-1.5 cursor-pointer disabled:opacity-50 select-none transition-colors duration-200"
+                  className="px-3.5 py-2 rounded-lg bg-accent text-white hover:bg-accent-ink text-[10px] font-semibold uppercase tracking-wider flex items-center gap-1.5 cursor-pointer disabled:opacity-50 select-none transition-colors duration-200 shrink-0"
                   title="Sincronizar dados do Instagram via Apify"
                 >
                   <RefreshCw className={`w-3.5 h-3.5 shrink-0 ${isSyncing ? "animate-spin" : ""}`} />
-                  <span>{isSyncing ? "Sincronizando..." : "Sincronizar Dados do Instagram"}</span>
+                  <span className="hidden sm:inline">{isSyncing ? "Sincronizando..." : "Sincronizar Dados do Instagram"}</span>
                 </button>
               )}
 
-              <div className="text-[11px] font-sans font-medium text-ink-soft">
+              <div className="hidden md:block w-px h-6 bg-line shrink-0"></div>
+
+              <div className="text-[11px] font-sans font-medium text-ink-soft whitespace-nowrap shrink-0">
                 MOSTRANDO <span className="font-semibold text-ink">{filteredInfluencers.length}</span> DE{" "}
                 <span className="opacity-70">
                   {influencers.filter(inf => {
@@ -416,13 +446,15 @@ export default function App() {
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
-                className="bg-transparent border-none text-[11px] font-sans font-medium uppercase focus:ring-0 cursor-pointer text-ink pr-4"
+                className="bg-canvas-subtle border border-line rounded-lg text-[11px] font-sans font-medium uppercase focus:outline-none focus:ring-1 focus:ring-accent cursor-pointer text-ink pl-2.5 pr-2 py-2 shrink-0"
               >
                 <option value="followers_desc">Seguidores (Maior p/ Menor)</option>
                 <option value="followers_asc">Seguidores (Menor p/ Maior)</option>
                 {!showCompetitors && <option value="price_asc">Menor Preço Post</option>}
                 {!showCompetitors && <option value="price_desc">Maior Preço Post</option>}
                 <option value="engagement_desc">Maior Engajamento</option>
+                <option value="name_asc">Nome (A-Z)</option>
+                <option value="name_desc">Nome (Z-A)</option>
               </select>
             </div>
           </header>
