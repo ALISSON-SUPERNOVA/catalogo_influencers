@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Heart, Instagram, Youtube, Twitch, Facebook, Video } from "lucide-react";
 import { Influencer } from "../types";
-import { resolveInfluencerPhoto } from "../utils/photoResolver";
 
 interface InfluencerCardProps {
   key?: string | number;

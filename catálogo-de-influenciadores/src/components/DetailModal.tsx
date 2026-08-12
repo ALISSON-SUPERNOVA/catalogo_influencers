@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { X, Heart, ExternalLink, ShieldCheck, Clock, Award } from "lucide-react";
 import { Influencer } from "../types";
-import { resolveInfluencerPhoto } from "../utils/photoResolver";
 
 interface DetailModalProps {
   influencer: Influencer | null;

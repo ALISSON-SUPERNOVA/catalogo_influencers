@@ -268,9 +268,10 @@ async function findExistingRow(nome: string, linkPerfil: string) {
 }
 
 export async function dbCreate(influencerData: any): Promise<any> {
-  if (!influencerData.foto_url) {
-    influencerData.foto_url = getInfluencerPhoto(influencerData.nome || "", Math.floor(Math.random() * 100));
-  }
+  // No photo supplied here on purpose: the manual form has no upload field, and Cadastro
+  // Manual must never invent a stock photo of a stranger. Leaving foto_url unset keeps the
+  // column untouched (undefined is dropped from the Supabase payload) so the UI falls back
+  // to the initials avatar until the Apify sync fills in the real picture by handle.
   if (!influencerData.grupo) {
     influencerData.grupo = "catalogo";
   }
