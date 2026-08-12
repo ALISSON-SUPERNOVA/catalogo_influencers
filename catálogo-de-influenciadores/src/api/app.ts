@@ -64,7 +64,7 @@ app.get("/api/influencers", async (req, res) => {
 // Create influencer
 app.post("/api/influencers", async (req, res) => {
   try {
-    const { nome, link_perfil, seguidores, categoria_sobre, engajamento, preco_estimado, publico_alvo, rede_social, foto_url, grupo, media_valor } = req.body;
+    const { nome, link_perfil, seguidores, categoria_sobre, engajamento, preco_estimado, publico_alvo, rede_social, foto_url, grupo, media_valor, tag_bet } = req.body;
 
     if (!nome || !link_perfil) {
       return res.status(400).json({ success: false, error: "Nome e Link de Perfil são obrigatórios" });
@@ -87,7 +87,8 @@ app.post("/api/influencers", async (req, res) => {
       rede_social: rede_social || undefined,
       foto_url: foto_url || undefined,
       grupo: grupo || "catalogo",
-      media_valor: media_valor || undefined
+      media_valor: media_valor || undefined,
+      tag_bet: !!tag_bet
     };
 
     const newDoc = await dbCreate(influencerData);
@@ -134,7 +135,8 @@ app.put("/api/influencers/:id", async (req, res) => {
       rede_social,
       foto_url,
       grupo,
-      media_valor
+      media_valor,
+      tag_bet
     } = req.body;
 
     const updatedFields: any = {};
@@ -155,6 +157,7 @@ app.put("/api/influencers/:id", async (req, res) => {
     if (foto_url !== undefined) updatedFields.foto_url = foto_url;
     if (grupo !== undefined) updatedFields.grupo = grupo;
     if (media_valor !== undefined) updatedFields.media_valor = media_valor;
+    if (tag_bet !== undefined) updatedFields.tag_bet = !!tag_bet;
 
     updatedFields.updated_at = new Date().toISOString();
 

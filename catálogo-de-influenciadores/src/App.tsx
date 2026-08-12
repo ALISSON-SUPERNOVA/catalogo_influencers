@@ -11,6 +11,7 @@ export default function App() {
   const [influencers, setInfluencers] = useState<Influencer[]>([]);
   const [activeTab, setActiveTab] = useState<"catalogo" | "casting" | "favoritos">("catalogo");
   const [showCompetitors, setShowCompetitors] = useState<boolean>(false);
+  const [showBetOnly, setShowBetOnly] = useState<boolean>(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -270,6 +271,9 @@ export default function App() {
           // tag based on inf.grupo); only casting is excluded from this tab.
           if (currentGroup === "casting") return false;
         }
+        // Bet tag is independent of grupo/concorrente — narrows whatever the group
+        // filter above already resolved, same isolating pattern as showCompetitors.
+        if (showBetOnly && !inf.tag_bet) return false;
       } else {
         // casting tab
         if (currentGroup !== "casting") return false;
@@ -314,7 +318,7 @@ export default function App() {
       if (sortBy === "engagement_desc") return b.engajamento - a.engajamento;
       return 0;
     });
-  }, [influencers, searchQuery, selectedCategories, selectedTiers, selectedSocials, minFollowers, maxPrice, sortBy, activeTab, showCompetitors]);
+  }, [influencers, searchQuery, selectedCategories, selectedTiers, selectedSocials, minFollowers, maxPrice, sortBy, activeTab, showCompetitors, showBetOnly]);
 
   // Gate the entire platform behind login — there's no more open/public access.
   if (!isAdminLoggedIn) {
@@ -358,6 +362,8 @@ export default function App() {
           setActiveTab={setActiveTab}
           showCompetitors={showCompetitors}
           setShowCompetitors={setShowCompetitors}
+          showBetOnly={showBetOnly}
+          setShowBetOnly={setShowBetOnly}
         />
 
         {/* Right column: Main Catalog Grid */}
@@ -399,7 +405,8 @@ export default function App() {
                     if (activeTab === "favoritos") return !!inf.is_favorito;
                     const currentGroup = inf.grupo || "catalogo";
                     if (activeTab === "catalogo") {
-                      return showCompetitors ? currentGroup === "concorrentes" : currentGroup !== "casting";
+                      const groupMatch = showCompetitors ? currentGroup === "concorrentes" : currentGroup !== "casting";
+                      return groupMatch && (!showBetOnly || !!inf.tag_bet);
                     }
                     return currentGroup === activeTab;
                   }).length}

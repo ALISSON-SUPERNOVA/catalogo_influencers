@@ -199,7 +199,8 @@ function rowToInfluencer(row: any): any {
     rede_social: row.rede_social,
     foto_url: row.foto_perfil_url,
     grupo: row.tag_concorrente ? "concorrentes" : (row.grupo === "modelo" ? "casting" : "catalogo"),
-    media_valor: row.media_valor
+    media_valor: row.media_valor,
+    tag_bet: !!row.tag_bet
   };
 }
 
@@ -223,7 +224,8 @@ function influencerToRow(inf: any, origemDado: string): any {
     preco_estimado: inf.preco_estimado ?? 0,
     publico_alvo: inf.publico_alvo,
     is_favorito: inf.is_favorito ?? false,
-    media_valor: inf.media_valor
+    media_valor: inf.media_valor,
+    tag_bet: !!inf.tag_bet
   };
 }
 
@@ -379,7 +381,7 @@ export async function getInstagramProfilesNeedingSync(staleDays: number): Promis
 
 // Writes exactly the Apify-sourced fields for one profile. Commercial/manual fields
 // (ramo_nicho, grupo, preco_estimado, media_valor, publico_alvo, taxa_engajamento,
-// tag_concorrente, is_favorito) are never touched here.
+// tag_concorrente, tag_bet, is_favorito) are never touched here.
 export async function applyApifySyncResult(id: string, fields: {
   seguidores: number;
   foto_perfil_url?: string;
@@ -413,6 +415,7 @@ export async function dbUpdate(id: string, updatedData: any): Promise<any> {
     partial.grupo = updatedData.grupo === "casting" ? "modelo" : "influenciador";
     partial.tag_concorrente = updatedData.grupo === "concorrentes";
   }
+  if (updatedData.tag_bet !== undefined) partial.tag_bet = !!updatedData.tag_bet;
 
   const { data, error } = await supabase.from(TABLE).update(partial).eq("id", id).select().single();
   if (error) throw new Error(`Falha ao atualizar perfil no Supabase: ${error.message}`);

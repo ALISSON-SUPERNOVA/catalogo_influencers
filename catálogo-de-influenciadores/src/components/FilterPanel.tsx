@@ -29,6 +29,8 @@ interface FilterPanelProps {
   setActiveTab: (tab: "catalogo" | "casting" | "favoritos") => void;
   showCompetitors: boolean;
   setShowCompetitors: (show: boolean) => void;
+  showBetOnly: boolean;
+  setShowBetOnly: (show: boolean) => void;
 }
 
 function getDisplayName(email: string): string {
@@ -75,7 +77,9 @@ export default function FilterPanel({
   activeTab,
   setActiveTab,
   showCompetitors,
-  setShowCompetitors
+  setShowCompetitors,
+  showBetOnly,
+  setShowBetOnly
 }: FilterPanelProps) {
   const [localSearch, setLocalSearch] = useState(searchQuery);
   const [collapsed, setCollapsed] = useState(false);
@@ -425,6 +429,18 @@ export default function FilterPanel({
                         className="w-4 h-4 rounded border-line accent-accent cursor-pointer"
                       />
                       <span className="font-semibold uppercase tracking-wider text-[10px]">Influenciadores de concorrentes</span>
+                    </label>
+                    <label className="flex items-center text-xs gap-2.5 cursor-pointer font-medium hover:opacity-75 text-ink py-1">
+                      <input
+                        type="checkbox"
+                        id="bet-filter-checkbox"
+                        checked={showBetOnly}
+                        onChange={(e) => {
+                          setShowBetOnly(e.target.checked);
+                        }}
+                        className="w-4 h-4 rounded border-line accent-bet cursor-pointer"
+                      />
+                      <span className="font-semibold uppercase tracking-wider text-[10px]">Perfis que divulgam bet</span>
                     </label>
                   </section>
                 )}

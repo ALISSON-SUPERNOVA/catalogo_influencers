@@ -150,6 +150,11 @@ export default function DetailModal({
                 Concorrente
               </span>
             )}
+            {influencer.tag_bet && (
+              <span className="px-3 py-1 bg-bet/10 border border-bet/20 text-xs font-sans font-semibold uppercase tracking-wider rounded-md text-bet">
+                Bet
+              </span>
+            )}
           </div>
 
           {/* Detailed Performance Metric Grid */}

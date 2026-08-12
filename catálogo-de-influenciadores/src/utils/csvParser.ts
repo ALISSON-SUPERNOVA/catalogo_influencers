@@ -10,6 +10,7 @@ export interface RawCSVRow {
   rede_social?: string;
   publico_alvo?: string;
   grupo: "catalogo" | "concorrentes" | "casting";
+  tag_bet: boolean;
 }
 
 function removeDiacritics(str: string): string {
@@ -32,6 +33,7 @@ function normalizeHeader(h: string): string {
   if (["publico_alvo", "publico", "publico_alvo_prioritario", "target_audience", "audience", "persona"].includes(clean)) return "publico_alvo";
   if (["grupo", "group", "tipo_perfil", "categoria_perfil"].includes(clean)) return "grupo";
   if (["tag_concorrente", "concorrente", "e_concorrente", "eh_concorrente", "competitor", "is_competitor"].includes(clean)) return "tag_concorrente";
+  if (["tag_bet", "bet", "aposta", "apostas", "e_bet", "eh_bet", "divulga_bet", "betting"].includes(clean)) return "tag_bet";
 
   return clean;
 }
@@ -74,11 +76,14 @@ function parseNumeric(val: string): number {
   return isNaN(num) ? 0 : num * multiplier;
 }
 
+function parseBoolFlag(raw: string): boolean {
+  return ["true", "1", "sim", "yes", "verdadeiro", "x"].includes(raw.trim().toLowerCase());
+}
+
 // grupo in the CSV is expected in DB vocabulary (influenciador/modelo); tag_concorrente is a
 // separate boolean column. Both get folded into the app's single grupo field here.
 function parseGrupo(rawGrupo: string, rawTagConcorrente: string): "catalogo" | "concorrentes" | "casting" {
-  const isCompetitor = ["true", "1", "sim", "yes", "verdadeiro", "x"].includes(rawTagConcorrente.trim().toLowerCase());
-  if (isCompetitor) return "concorrentes";
+  if (parseBoolFlag(rawTagConcorrente)) return "concorrentes";
 
   const v = removeDiacritics(rawGrupo.trim().toLowerCase());
   if (["modelo", "modelos", "casting"].includes(v)) return "casting";
@@ -154,7 +159,8 @@ export function parseCSV(
       preco_estimado: price,
       rede_social: item["rede_social"] ? item["rede_social"].toLowerCase().trim() : undefined,
       publico_alvo: item["publico_alvo"] || undefined,
-      grupo: parseGrupo(item["grupo"] || "", item["tag_concorrente"] || "")
+      grupo: parseGrupo(item["grupo"] || "", item["tag_concorrente"] || ""),
+      tag_bet: parseBoolFlag(item["tag_bet"] || "")
     });
 
     // Send progress

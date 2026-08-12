@@ -150,6 +150,11 @@ export default function InfluencerCard({
                   Concorrente
                 </span>
               )}
+              {influencer.tag_bet && (
+                <span className="text-[9px] px-2 py-0.5 bg-bet/10 border border-bet/20 rounded-md uppercase font-sans font-semibold text-bet">
+                  Bet
+                </span>
+              )}
             </div>
           </div>
         </div>

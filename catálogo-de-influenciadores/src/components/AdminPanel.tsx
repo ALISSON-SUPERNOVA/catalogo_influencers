@@ -74,6 +74,7 @@ export default function AdminPanel({
   const [formPrice, setFormPrice] = useState("");
   const [formGroup, setFormGroup] = useState<"catalogo" | "casting">("catalogo");
   const [formIsCompetitor, setFormIsCompetitor] = useState(false);
+  const [formIsBet, setFormIsBet] = useState(false);
   const [formStatus, setFormStatus] = useState<'idle' | 'saving' | 'success' | 'error'>('idle');
   const [formError, setFormError] = useState("");
 
@@ -89,6 +90,7 @@ export default function AdminPanel({
   const [editPrice, setEditPrice] = useState("");
   const [editGroup, setEditGroup] = useState<"catalogo" | "casting">("catalogo");
   const [editIsCompetitor, setEditIsCompetitor] = useState(false);
+  const [editIsBet, setEditIsBet] = useState(false);
   const [editStatus, setEditStatus] = useState<'idle' | 'saving' | 'success' | 'error'>('idle');
   const [editError, setEditError] = useState("");
 
@@ -244,7 +246,8 @@ export default function AdminPanel({
           preco_estimado: Number(formPrice) || 0.0,
           publico_alvo: formAudience || "Geral",
           rede_social: formSocial,
-          grupo: formIsCompetitor ? "concorrentes" : formGroup
+          grupo: formIsCompetitor ? "concorrentes" : formGroup,
+          tag_bet: formIsBet
         })
       });
 
@@ -261,6 +264,7 @@ export default function AdminPanel({
         setFormPrice("");
         setFormGroup("catalogo");
         setFormIsCompetitor(false);
+        setFormIsBet(false);
         await onRefreshData();
       } else {
         const err = await response.json();
@@ -290,6 +294,7 @@ export default function AdminPanel({
     setEditPrice(String(inf.preco_estimado || 0));
     setEditGroup(inf.grupo === "casting" ? "casting" : "catalogo");
     setEditIsCompetitor(inf.grupo === "concorrentes");
+    setEditIsBet(!!inf.tag_bet);
     setEditStatus('idle');
     setEditError("");
   };
@@ -332,7 +337,8 @@ export default function AdminPanel({
           preco_estimado: Number(editPrice) || 0.0,
           publico_alvo: editAudience || "Geral",
           rede_social: editSocial,
-          grupo: editIsCompetitor ? "concorrentes" : editGroup
+          grupo: editIsCompetitor ? "concorrentes" : editGroup,
+          tag_bet: editIsBet
         })
       });
 
@@ -658,7 +664,7 @@ export default function AdminPanel({
                   Obrigatórios: nome_completo, link_perfil
                 </p>
                 <p className="text-[10px] text-ink-soft font-sans mt-1 uppercase text-center">
-                  Aceitos: rede_social, ramo_nicho, grupo, seguidores, taxa_engajamento, preco_estimado, publico_alvo, tag_concorrente
+                  Aceitos: rede_social, ramo_nicho, grupo, seguidores, taxa_engajamento, preco_estimado, publico_alvo, tag_concorrente, tag_bet
                 </p>
               </div>
 
@@ -782,7 +788,7 @@ export default function AdminPanel({
                   </select>
                 </div>
 
-                <div className="flex items-end pb-2">
+                <div className="flex items-end gap-4 pb-2">
                   <label className="flex items-center gap-2 text-xs font-medium text-ink cursor-pointer">
                     <input
                       type="checkbox"
@@ -791,6 +797,15 @@ export default function AdminPanel({
                       className="w-4 h-4 rounded border-line accent-accent cursor-pointer"
                     />
                     <span>É perfil de concorrente</span>
+                  </label>
+                  <label className="flex items-center gap-2 text-xs font-medium text-ink cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={formIsBet}
+                      onChange={(e) => setFormIsBet(e.target.checked)}
+                      className="w-4 h-4 rounded border-line accent-bet cursor-pointer"
+                    />
+                    <span>Divulga bet</span>
                   </label>
                 </div>
 
@@ -952,7 +967,7 @@ export default function AdminPanel({
                       </select>
                     </div>
 
-                    <div className="flex items-end pb-2">
+                    <div className="flex items-end gap-4 pb-2">
                       <label className="flex items-center gap-2 text-xs font-medium text-ink cursor-pointer">
                         <input
                           type="checkbox"
@@ -961,6 +976,15 @@ export default function AdminPanel({
                           className="w-4 h-4 rounded border-line accent-accent cursor-pointer"
                         />
                         <span>É perfil de concorrente</span>
+                      </label>
+                      <label className="flex items-center gap-2 text-xs font-medium text-ink cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={editIsBet}
+                          onChange={(e) => setEditIsBet(e.target.checked)}
+                          className="w-4 h-4 rounded border-line accent-bet cursor-pointer"
+                        />
+                        <span>Divulga bet</span>
                       </label>
                     </div>
 

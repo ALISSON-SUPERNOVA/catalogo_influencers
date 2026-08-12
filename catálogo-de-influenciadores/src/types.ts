@@ -14,6 +14,7 @@ export interface Influencer {
   foto_url?: string; // Custom portrait/avatar image URL
   grupo?: "catalogo" | "concorrentes" | "casting"; // Separate the lists cleanly
   media_valor?: string; // The raw value notes from the spreadsheet
+  tag_bet?: boolean; // Marks profiles that promote betting — independent of nicho and of tag_concorrente
 }
 
 export interface AdminStats {
