@@ -263,9 +263,12 @@ export default function App() {
         if (!inf.is_favorito) return false;
       } else if (activeTab === "catalogo") {
         if (showCompetitors) {
+          // Isolating filter: only competitor-tagged profiles.
           if (currentGroup !== "concorrentes") return false;
         } else {
-          if (currentGroup !== "catalogo") return false;
+          // General view: catalogo + concorrentes together (each card shows its own
+          // tag based on inf.grupo); only casting is excluded from this tab.
+          if (currentGroup === "casting") return false;
         }
       } else {
         // casting tab
@@ -396,7 +399,7 @@ export default function App() {
                     if (activeTab === "favoritos") return !!inf.is_favorito;
                     const currentGroup = inf.grupo || "catalogo";
                     if (activeTab === "catalogo") {
-                      return showCompetitors ? currentGroup === "concorrentes" : currentGroup === "catalogo";
+                      return showCompetitors ? currentGroup === "concorrentes" : currentGroup !== "casting";
                     }
                     return currentGroup === activeTab;
                   }).length}
