@@ -773,6 +773,13 @@ export default function AdminPanel({
                     <option value="Entrevistador">Entrevistador</option>
                     <option value="Viagem">Viagem</option>
                     <option value="Academia">Academia</option>
+                    <option value="Lifestyle">Lifestyle</option>
+                    <option value="Dicas Locais">Dicas Locais</option>
+                    <option value="Família">Família</option>
+                    <option value="Esporte">Esporte</option>
+                    <option value="Notícias">Notícias</option>
+                    <option value="Religião">Religião</option>
+                    <option value="Entretenimento">Entretenimento</option>
                   </select>
                 </div>
 
@@ -952,6 +959,13 @@ export default function AdminPanel({
                         <option value="Entrevistador">Entrevistador</option>
                         <option value="Viagem">Viagem</option>
                         <option value="Academia">Academia</option>
+                        <option value="Lifestyle">Lifestyle</option>
+                        <option value="Dicas Locais">Dicas Locais</option>
+                        <option value="Família">Família</option>
+                        <option value="Esporte">Esporte</option>
+                        <option value="Notícias">Notícias</option>
+                        <option value="Religião">Religião</option>
+                        <option value="Entretenimento">Entretenimento</option>
                       </select>
                     </div>
 

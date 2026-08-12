@@ -169,7 +169,14 @@ export default function App() {
       "Decoração",
       "Entrevistador",
       "Viagem",
-      "Academia"
+      "Academia",
+      "Lifestyle",
+      "Dicas Locais",
+      "Família",
+      "Esporte",
+      "Notícias",
+      "Religião",
+      "Entretenimento"
     ];
   }, []);
 

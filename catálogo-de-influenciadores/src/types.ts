@@ -35,7 +35,14 @@ export const ALLOWED_CATEGORIES = [
   "Decoração",
   "Entrevistador",
   "Viagem",
-  "Academia"
+  "Academia",
+  "Lifestyle",
+  "Dicas Locais",
+  "Família",
+  "Esporte",
+  "Notícias",
+  "Religião",
+  "Entretenimento"
 ] as const;
 
 export type AllowedCategory = typeof ALLOWED_CATEGORIES[number];
@@ -44,7 +51,7 @@ export function normalizeCategory(cat: string): string {
   if (!cat) return "Humor";
   const lower = cat.toLowerCase().trim();
 
-  if (lower.includes("humor") || lower.includes("entretenimento") || lower.includes("apresentadora") || lower.includes("reality")) {
+  if (lower.includes("humor") || lower.includes("apresentadora") || lower.includes("reality")) {
     return "Humor";
   }
   if (lower.includes("gastronomia") || lower.includes("comida") || lower.includes("culinaria") || lower.includes("culinária") || lower.includes("chef") || lower.includes("restaurante") || lower.includes("avaliaco") || lower.includes("avaliaço") || lower.includes("floripa em dobro") || lower.includes("cupom")) {
@@ -59,16 +66,37 @@ export function normalizeCategory(cat: string): string {
   if (lower.includes("entrevistador") || lower.includes("entrevista")) {
     return "Entrevistador";
   }
+  if (lower.includes("dicas locais") || lower.includes("dica local") || lower.includes("guia local") || lower.includes("guia da cidade") || lower.includes("onde ir") || lower.includes("por onde ir")) {
+    return "Dicas Locais";
+  }
   if (lower.includes("viagem") || lower.includes("turismo") || lower.includes("gui") || lower.includes("joinville") || lower.includes("curitiba") || lower.includes("floripa") || lower.includes("lugar") || lower.includes("local") || lower.includes("viagens")) {
     return "Viagem";
   }
-  if (lower.includes("academia") || lower.includes("fitness") || lower.includes("powerlifter") || lower.includes("treino") || lower.includes("muscula") || lower.includes("esporte")) {
+  if (lower.includes("esporte") || lower.includes("futebol") || lower.includes("basquete") || lower.includes("atleta") || lower.includes("corrida")) {
+    return "Esporte";
+  }
+  if (lower.includes("academia") || lower.includes("fitness") || lower.includes("powerlifter") || lower.includes("treino") || lower.includes("muscula")) {
     return "Academia";
+  }
+  if (lower.includes("lifestyle") || lower.includes("estilo de vida")) {
+    return "Lifestyle";
+  }
+  if (lower.includes("familia") || lower.includes("família") || lower.includes("maternidade") || lower.includes("paternidade")) {
+    return "Família";
+  }
+  if (lower.includes("noticia") || lower.includes("notícia") || lower.includes("jornalismo") || lower.includes("jornalista")) {
+    return "Notícias";
+  }
+  if (lower.includes("religiao") || lower.includes("religião") || lower.includes("gospel") || lower.includes("evangelico") || lower.includes("evangélico") || lower.includes("catolico") || lower.includes("católico")) {
+    return "Religião";
+  }
+  if (lower.includes("entretenimento")) {
+    return "Entretenimento";
   }
   if (lower.includes("moda") || lower.includes("style") || lower.includes("vestu") || lower.includes("look") || lower.includes("luxo")) {
     return "Moda";
   }
-  
+
   return "Moda"; // Default fallback
 }
 
