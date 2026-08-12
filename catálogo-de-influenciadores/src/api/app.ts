@@ -28,14 +28,6 @@ app.set("trust proxy", true);
 
 app.use(express.json({ limit: "10mb" }));
 
-// Helper to classify influencer based on followers count
-function classifyInfluencer(followers: number): string {
-  if (followers >= 0 && followers <= 999) return "Nanoinfluenciador";
-  if (followers >= 1000 && followers <= 99999) return "Microinfluenciador";
-  if (followers >= 100000 && followers <= 999999) return "Macro influencidor";
-  return "Mega influenciador";
-}
-
 // Ensure database is seeded on first run against an empty Supabase table
 export async function ensureDatabaseSeeded() {
   await dbGetAll();
@@ -71,14 +63,15 @@ app.post("/api/influencers", async (req, res) => {
     }
 
     const followersCount = Number(seguidores) || 0;
-    const classificacaoValue = classifyInfluencer(followersCount);
 
+    // classificacao is not set here — a Postgres trigger (catalogo.calcular_classificacao)
+    // computes it from seguidores on every insert/update, so anything sent here would be
+    // silently discarded anyway (dbCreate/influencerToRow never forward it to the row).
     const influencerData = {
       nome,
       link_perfil,
       seguidores: followersCount,
       categoria_sobre: categoria_sobre || "Geral",
-      classificacao: classificacaoValue,
       engajamento: Number(engajamento) || 0.0,
       preco_estimado: Number(preco_estimado) || 0.0,
       is_favorito: false,
@@ -144,9 +137,7 @@ app.put("/api/influencers/:id", async (req, res) => {
     if (link_perfil !== undefined) updatedFields.link_perfil = link_perfil;
 
     if (seguidores !== undefined) {
-      const followersCount = Number(seguidores) || 0;
-      updatedFields.seguidores = followersCount;
-      updatedFields.classificacao = classifyInfluencer(followersCount);
+      updatedFields.seguidores = Number(seguidores) || 0;
     }
 
     if (categoria_sobre !== undefined) updatedFields.categoria_sobre = categoria_sobre;
@@ -183,7 +174,6 @@ app.post("/api/influencers/bulk", async (req, res) => {
         link_perfil: inf.link_perfil,
         seguidores: followers,
         categoria_sobre: inf.categoria_sobre || "Geral",
-        classificacao: classifyInfluencer(followers),
         engajamento: Number(inf.engajamento) || 0.0,
         preco_estimado: Number(inf.preco_estimado) || 0.0,
         is_favorito: false,

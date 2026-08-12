@@ -146,7 +146,9 @@ export default function FilterPanel({
     return num.toString();
   };
 
-  const classifications = ["Nanoinfluenciador", "Microinfluenciador", "Macro influencidor", "Mega influenciador"];
+  // Must match catalogo.calcular_classificacao()'s output exactly (lowercase, single word) —
+  // these values are compared directly against inf.classificacao, not just display labels.
+  const classifications = ["nano", "micro", "meso", "macro", "mega", "giga"];
 
   // Collapsed rail: icons + reduced logo only
   if (collapsed) {
@@ -331,7 +333,7 @@ export default function FilterPanel({
                   <label className="text-[11px] font-semibold uppercase mb-3 block text-accent italic font-sans tracking-wider">
                     03. Classificação
                   </label>
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="grid grid-cols-3 gap-2">
                     {classifications.map((tier) => {
                       const isSelected = selectedTiers.includes(tier);
                       return (
@@ -346,7 +348,7 @@ export default function FilterPanel({
                         >
                           <div className="flex items-center justify-center gap-1">
                             {isSelected && <Check className="w-3 h-3 text-white shrink-0" />}
-                            <span className="truncate">{tier.replace("influenciador", "").replace("influencidor", "")}</span>
+                            <span className="truncate">{tier}</span>
                           </div>
                         </button>
                       );
