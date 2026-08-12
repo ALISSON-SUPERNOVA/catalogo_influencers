@@ -307,30 +307,64 @@ export async function dbDelete(id: string): Promise<void> {
   if (error) throw new Error(`Falha ao remover perfil no Supabase: ${error.message}`);
 }
 
-export async function dbBulkInsert(influencersList: any[]): Promise<number> {
+// Upsert semantics for CSV bulk import: rows are matched by (rede_social, handle) — the
+// same pair the database enforces as a unique constraint (perfis_rede_handle_unique) —
+// computed fresh from link_perfil rather than trusting the stored handle_normalizado, so
+// matching still works even for a row where that column hasn't been backfilled yet.
+//
+// On a match, only fields the CSV row actually provides get written: a blank cell (no
+// seguidores, no preco_estimado, no categoria_sobre, ...) means "leave it as it is in the
+// database", never "reset to 0/Geral/false". This mirrors dbUpdate's partial-field pattern.
+// A row with no match is inserted as brand new, with influencerToRow's normal defaults.
+export async function dbBulkInsert(influencersList: any[]): Promise<{ created: number; updated: number }> {
   const { data: existingRows, error: findErr } = await supabase.from(TABLE).select("*");
   if (findErr) throw new Error(`Falha ao consultar perfis existentes no Supabase: ${findErr.message}`);
 
-  let count = 0;
-  for (const item of influencersList) {
-    const nameLower = (item.nome || "").toLowerCase().trim();
-    const linkClean = cleanUrl(item.link_perfil);
-    const existing = (existingRows || []).find(row =>
-      (row.nome_completo || "").toLowerCase().trim() === nameLower || cleanUrl(row.link_perfil) === linkClean
-    );
-    const row = influencerToRow(item, "csv");
-
-    const { error } = existing
-      ? await supabase.from(TABLE).update(row).eq("id", existing.id)
-      : await supabase.from(TABLE).insert(row);
-
-    if (error) {
-      console.error(`[DB] Falha ao gravar perfil "${item.nome}" no Supabase:`, error.message);
-      continue;
-    }
-    count++;
+  const existingByKey = new Map<string, any>();
+  for (const row of existingRows || []) {
+    const handle = extractHandle(row.link_perfil);
+    if (handle) existingByKey.set(`${row.rede_social}:${handle}`, row);
   }
-  return count;
+
+  let created = 0;
+  let updated = 0;
+
+  for (const item of influencersList) {
+    const rede = item.rede_social === "tiktok" ? "tiktok" : getRedeSocial(item.link_perfil);
+    const handle = extractHandle(item.link_perfil);
+    const existing = handle ? existingByKey.get(`${rede}:${handle}`) : undefined;
+
+    if (existing) {
+      const partial: any = { nome_completo: item.nome };
+      if (item.categoria_sobre) partial.ramo_nicho = item.categoria_sobre;
+      if (item.seguidores !== undefined) partial.seguidores = item.seguidores;
+      if (item.engajamento !== undefined) partial.taxa_engajamento = item.engajamento;
+      if (item.preco_estimado !== undefined) partial.preco_estimado = item.preco_estimado;
+      if (item.publico_alvo) partial.publico_alvo = item.publico_alvo;
+      if (item.grupo) {
+        partial.grupo = item.grupo === "casting" ? "modelo" : "influenciador";
+        partial.tag_concorrente = item.grupo === "concorrentes";
+      }
+      if (item.tag_bet !== undefined) partial.tag_bet = !!item.tag_bet;
+
+      const { error } = await supabase.from(TABLE).update(partial).eq("id", existing.id);
+      if (error) {
+        console.error(`[DB] Falha ao atualizar perfil "${item.nome}" no Supabase:`, error.message);
+        continue;
+      }
+      updated++;
+    } else {
+      const row = influencerToRow(item, "csv");
+      const { error } = await supabase.from(TABLE).insert(row);
+      if (error) {
+        console.error(`[DB] Falha ao criar perfil "${item.nome}" no Supabase:`, error.message);
+        continue;
+      }
+      created++;
+    }
+  }
+
+  return { created, updated };
 }
 
 // Fills handle_normalizado (derived from link_perfil) for Instagram profiles that don't have it yet.

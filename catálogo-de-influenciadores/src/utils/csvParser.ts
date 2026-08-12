@@ -1,16 +1,18 @@
 import { normalizeCategory } from "../types";
 
+// Every field below except nome/link_perfil is optional on purpose: a blank cell in the
+// spreadsheet must mean "no change" on upsert, not "reset to 0/Geral/false" — see dbBulkInsert.
 export interface RawCSVRow {
   nome: string;
   link_perfil: string;
-  seguidores: number;
-  categoria_sobre: string;
-  engajamento: number;
-  preco_estimado: number;
+  seguidores?: number;
+  categoria_sobre?: string;
+  engajamento?: number;
+  preco_estimado?: number;
   rede_social?: string;
   publico_alvo?: string;
-  grupo: "catalogo" | "concorrentes" | "casting";
-  tag_bet: boolean;
+  grupo?: "catalogo" | "concorrentes" | "casting";
+  tag_bet?: boolean;
 }
 
 function removeDiacritics(str: string): string {
@@ -81,8 +83,11 @@ function parseBoolFlag(raw: string): boolean {
 }
 
 // grupo in the CSV is expected in DB vocabulary (influenciador/modelo); tag_concorrente is a
-// separate boolean column. Both get folded into the app's single grupo field here.
-function parseGrupo(rawGrupo: string, rawTagConcorrente: string): "catalogo" | "concorrentes" | "casting" {
+// separate boolean column. Both get folded into the app's single grupo field here. Returns
+// undefined when the row gives no signal at all for either column, so an upsert can tell
+// "not specified, leave the existing grupo/tag_concorrente alone" apart from "explicitly catalogo".
+function parseGrupo(rawGrupo: string, rawTagConcorrente: string): "catalogo" | "concorrentes" | "casting" | undefined {
+  if (!rawGrupo.trim() && !rawTagConcorrente.trim()) return undefined;
   if (parseBoolFlag(rawTagConcorrente)) return "concorrentes";
 
   const v = removeDiacritics(rawGrupo.trim().toLowerCase());
@@ -146,21 +151,17 @@ export function parseCSV(
       item[header] = row[index] || "";
     });
 
-    const followers = parseNumeric(item["seguidores"]);
-    const engagement = parseNumeric(item["engajamento"]);
-    const price = parseNumeric(item["preco_estimado"]);
-
     results.push({
       nome: item["nome"] || "Sem Nome",
       link_perfil: item["link_perfil"] || "",
-      seguidores: followers,
-      categoria_sobre: normalizeCategory(item["categoria_sobre"] || "Geral"),
-      engajamento: engagement,
-      preco_estimado: price,
+      seguidores: item["seguidores"] ? parseNumeric(item["seguidores"]) : undefined,
+      categoria_sobre: item["categoria_sobre"] ? normalizeCategory(item["categoria_sobre"]) : undefined,
+      engajamento: item["engajamento"] ? parseNumeric(item["engajamento"]) : undefined,
+      preco_estimado: item["preco_estimado"] ? parseNumeric(item["preco_estimado"]) : undefined,
       rede_social: item["rede_social"] ? item["rede_social"].toLowerCase().trim() : undefined,
       publico_alvo: item["publico_alvo"] || undefined,
       grupo: parseGrupo(item["grupo"] || "", item["tag_concorrente"] || ""),
-      tag_bet: parseBoolFlag(item["tag_bet"] || "")
+      tag_bet: item["tag_bet"] ? parseBoolFlag(item["tag_bet"]) : undefined
     });
 
     // Send progress

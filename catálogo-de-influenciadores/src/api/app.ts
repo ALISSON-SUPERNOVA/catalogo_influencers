@@ -167,26 +167,25 @@ app.post("/api/influencers/bulk", async (req, res) => {
       return res.status(400).json({ success: false, error: "Lista de influenciadores inválida" });
     }
 
-    const processed = influencers.map((inf: any) => {
-      const followers = Number(inf.seguidores) || 0;
-      return {
-        nome: inf.nome,
-        link_perfil: inf.link_perfil,
-        seguidores: followers,
-        categoria_sobre: inf.categoria_sobre || "Geral",
-        engajamento: Number(inf.engajamento) || 0.0,
-        preco_estimado: Number(inf.preco_estimado) || 0.0,
-        is_favorito: false,
-        updated_at: new Date().toISOString(),
-        publico_alvo: inf.publico_alvo || "Geral",
-        foto_url: inf.foto_url || undefined,
-        grupo: inf.grupo || "catalogo",
-        media_valor: inf.media_valor || undefined
-      };
-    });
+    // Fields stay undefined when the caller didn't provide them — dbBulkInsert relies on
+    // that to tell "blank cell, don't touch on update" apart from "explicitly zero/empty".
+    // Defaults for genuinely new rows are applied later, inside influencerToRow.
+    const processed = influencers.map((inf: any) => ({
+      nome: inf.nome,
+      link_perfil: inf.link_perfil,
+      seguidores: inf.seguidores !== undefined ? Number(inf.seguidores) : undefined,
+      categoria_sobre: inf.categoria_sobre || undefined,
+      engajamento: inf.engajamento !== undefined ? Number(inf.engajamento) : undefined,
+      preco_estimado: inf.preco_estimado !== undefined ? Number(inf.preco_estimado) : undefined,
+      publico_alvo: inf.publico_alvo || undefined,
+      foto_url: inf.foto_url || undefined,
+      grupo: inf.grupo || undefined,
+      media_valor: inf.media_valor || undefined,
+      tag_bet: inf.tag_bet !== undefined ? !!inf.tag_bet : undefined
+    }));
 
-    const count = await dbBulkInsert(processed);
-    res.json({ success: true, count });
+    const { created, updated } = await dbBulkInsert(processed);
+    res.json({ success: true, created, updated, count: created + updated });
   } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
