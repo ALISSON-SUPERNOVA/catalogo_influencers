@@ -51,6 +51,14 @@ function getUserInitials(name: string): string {
   return (parts[0][0] + parts[1][0]).toUpperCase();
 }
 
+// Display labels with correct casing (CSS `capitalize` can't produce mid-word capitals like "TikTok").
+const SOCIAL_LABELS: Record<string, string> = {
+  instagram: "Instagram",
+  tiktok: "TikTok",
+  youtube: "YouTube",
+  pinterest: "Pinterest"
+};
+
 // Cropped versions — the originals ship on a huge mostly-transparent canvas (1921x1080)
 // with the actual wordmark occupying a thin band in the middle, so they render tiny/thin
 // no matter how large the <img> height is set. These are the same art, trimmed to content.
@@ -340,7 +348,7 @@ export default function FilterPanel({
                         <button
                           key={tier}
                           onClick={() => toggleTier(tier)}
-                          className={`border rounded-lg py-2 px-2 text-[10px] font-semibold uppercase transition-colors duration-150 tracking-wider cursor-pointer ${
+                          className={`border rounded-lg py-2 px-1 text-[10px] font-semibold uppercase transition-colors duration-150 cursor-pointer ${
                             isSelected
                               ? "bg-accent text-white border-accent shadow-soft"
                               : "bg-transparent text-ink-soft border-line hover:bg-canvas-muted"
@@ -348,7 +356,7 @@ export default function FilterPanel({
                         >
                           <div className="flex items-center justify-center gap-1">
                             {isSelected && <Check className="w-3 h-3 text-white shrink-0" />}
-                            <span className="truncate">{tier}</span>
+                            <span>{tier}</span>
                           </div>
                         </button>
                       );
@@ -362,17 +370,17 @@ export default function FilterPanel({
                     04. Redes Sociais
                   </label>
                   <div className="space-y-2 max-h-40 overflow-y-auto pr-1">
-                    {["instagram", "tiktok"].map((social) => {
+                    {["instagram", "tiktok", "youtube", "pinterest"].map((social) => {
                       const isChecked = selectedSocials.includes(social);
                       return (
-                        <label key={social} className="flex items-center text-xs gap-2 cursor-pointer font-medium hover:opacity-75 capitalize text-ink">
+                        <label key={social} className="flex items-center text-xs gap-2 cursor-pointer font-medium hover:opacity-75 text-ink">
                           <input
                             type="checkbox"
                             checked={isChecked}
                             onChange={() => toggleSocial(social)}
                             className="w-4 h-4 rounded border-line accent-accent cursor-pointer"
                           />
-                          <span>{social}</span>
+                          <span>{SOCIAL_LABELS[social] || social}</span>
                         </label>
                       );
                     })}
