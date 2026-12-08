@@ -1,7 +1,7 @@
 import express from "express";
 import path from "path";
 import { createServer as createViteServer } from "vite";
-import { app, ensureDatabaseSeeded } from "./src/api/app.js";
+import { app } from "./src/api/app.js";
 import { setupBackgroundCron } from "./src/services/instagramUpdater.js";
 
 const PORT = 3000;
@@ -12,7 +12,8 @@ const PORT = 3000;
 // and routes /api/** to api/[...path].ts, which mounts the same `app` from src/api/app.ts)
 // -----------------------------------------------------
 async function startServer() {
-  await ensureDatabaseSeeded();
+  // Seeding is attempted lazily by the first /api/influencers call instead of on
+  // startup, so the server (and the visual demo preview) also boots without a DB.
 
   if (process.env.NODE_ENV !== "production") {
     const vite = await createViteServer({

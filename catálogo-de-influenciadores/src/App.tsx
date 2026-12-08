@@ -6,6 +6,7 @@ import InfluencerCard from "./components/InfluencerCard";
 import DetailModal from "./components/DetailModal";
 import AdminPanel from "./components/AdminPanel";
 import LoginScreen from "./components/LoginScreen";
+import { demoInfluencers } from "./lib/demoData";
 
 export default function App() {
   const [influencers, setInfluencers] = useState<Influencer[]>([]);
@@ -31,27 +32,29 @@ export default function App() {
   // Selection & UI views state
   const [selectedInfluencer, setSelectedInfluencer] = useState<Influencer | null>(null);
   const [isAdminOpen, setIsAdminOpen] = useState(false);
-  const [isAdminLoggedIn, setIsAdminLoggedIn] = useState(false);
+  const [isAdminLoggedIn, setIsAdminLoggedIn] = useState(true);
   const [adminEmail, setAdminEmail] = useState("");
   const [adminPhoto, setAdminPhoto] = useState("");
 
   // Syncing States
   const [isSyncing, setIsSyncing] = useState(false);
   const [syncMessage, setSyncMessage] = useState("");
-  const [dbConnected, setDbConnected] = useState(true);
+  const [dbConnected, setDbConnected] = useState(false);
   const [syncProgress, setSyncProgress] = useState(0);
   const [syncStep, setSyncStep] = useState("idle");
   const [syncError, setSyncError] = useState<string | null>(null);
   const [syncElapsed, setSyncElapsed] = useState(0);
   const [syncUpdatedCount, setSyncUpdatedCount] = useState(0);
 
-  // Load state for Admin status on startup
+  // Load state for Admin status on startup. Demo mode (no DB): stay logged in so the
+  // visual preview opens straight into the catalog instead of the login screen.
   useEffect(() => {
+    if (!dbConnected) return;
     const auth = localStorage.getItem("supernova_admin_auth") === "true";
     setIsAdminLoggedIn(auth);
     setAdminEmail(auth ? (localStorage.getItem("supernova_admin_email") || "") : "");
     setAdminPhoto(auth ? (localStorage.getItem("supernova_admin_photo") || "") : "");
-  }, [isAdminOpen]);
+  }, [isAdminOpen, dbConnected]);
 
   const handleAdminLogout = () => {
     // Note: supernova_admin_photo is intentionally kept — it's tied to the account, not
@@ -93,11 +96,13 @@ export default function App() {
         setInfluencers(normalizedData);
         setDbConnected(true);
       } else {
-        setError(result.error || "Falha ao ler influenciadores do banco.");
+        setInfluencers(demoInfluencers);
         setDbConnected(false);
       }
     } catch (e) {
-      setError("Falha ao comunicar com o servidor de banco de dados.");
+      // No database reachable — visual demo mode: show the catalog with sample
+      // profiles so the UI can still be previewed and styled end to end.
+      setInfluencers(demoInfluencers);
       setDbConnected(false);
     } finally {
       setLoading(false);
@@ -341,8 +346,9 @@ export default function App() {
     });
   }, [influencers, searchQuery, selectedCategories, selectedTiers, selectedSocials, minFollowers, maxPrice, sortBy, activeTab, showCompetitors, showBetOnly]);
 
-  // Gate the entire platform behind login — there's no more open/public access.
-  if (!isAdminLoggedIn) {
+  // Login gate: skipped while the database is disconnected (demo mode) so the visual
+  // preview opens directly into the catalog. Restored automatically once the DB is back.
+  if (!isAdminLoggedIn && dbConnected) {
     return (
       <LoginScreen
         onLoginSuccess={(loggedInEmail) => {

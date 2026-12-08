@@ -1,13 +1,16 @@
 import { createClient } from "@supabase/supabase-js";
 
-const supabaseUrl = process.env.SUPABASE_URL;
-const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-
-if (!supabaseUrl || !supabaseServiceKey) {
-  throw new Error("SUPABASE_URL e SUPABASE_SERVICE_ROLE_KEY precisam estar configurados no .env");
-}
+// Credentials may be absent (e.g. visual demo mode without a database). Placeholder
+// values keep this module importable; Supabase calls then fail at request time and
+// callers fall back to demo data. Real credentials come from .env when configured.
+const supabaseUrl = process.env.SUPABASE_URL || "https://placeholder.supabase.co";
+const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || "placeholder-key";
 
 export const PHOTOS_BUCKET = "fotos-perfil";
+
+// True only when real credentials are present. When false, DB calls short-circuit
+// to a fast error so the app boots straight into visual demo mode.
+export const dbConfigured = Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY);
 
 // Client scoped to the catalogo schema, used for all table reads/writes.
 export const supabase = createClient(supabaseUrl, supabaseServiceKey, {

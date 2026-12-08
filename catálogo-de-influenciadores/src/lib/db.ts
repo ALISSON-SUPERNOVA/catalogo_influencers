@@ -1,4 +1,4 @@
-import { supabase } from "./supabase.js";
+import { supabase, dbConfigured } from "./supabase.js";
 
 const TABLE = "perfis";
 
@@ -244,6 +244,7 @@ async function seedIfEmpty() {
 }
 
 export async function dbGetAll(): Promise<any[]> {
+  if (!dbConfigured) throw new Error("Modo demonstração: banco de dados não configurado.");
   let { data, error } = await supabase.from(TABLE).select("*");
   if (error) throw new Error(`Falha ao buscar perfis no Supabase: ${error.message}`);
 

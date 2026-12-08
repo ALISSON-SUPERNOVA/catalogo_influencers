@@ -19,17 +19,20 @@
 ## Decisions, constraints & rationale
 
 - Visual-only work for now; **user explicitly deferred connecting the database** — no DB work until requested.
-- Without DB: login screen works, catalog shows "Erro de Conexão Crítico" / empty list in preview; visual adjustments still possible.
+- **Demo mode implemented**: when Supabase is unreachable/unconfigured, the app skips login and opens the catalog directly with fictional seed data (names, followers, niches, prices, favorites, modelos tab, competitors). Automatically reverts to real behavior (login + real data) once DB is connected.
+- Status bar intentionally shows "ERRO" to signal demo mode is active.
+- Server made tolerant of missing Supabase credentials: instant DB check when no credentials configured (was blocking startup / slow responses); data routes fail softly into demo mode.
+- Demo avatars use name initials, not photos (no example images fetched yet).
 - Instagram sync depends on an Apify API key from the original environment; optional.
-- Project imported without node_modules; dependencies must be installed for preview.
+- Project imported without node_modules; dependencies installed, app runs in preview.
 - Data layer is external Supabase (from original AI Studio env): profiles, favorites, team passwords via Supabase Auth. App auto-seeds initial profiles if recreated locally.
-- No rebuild needed; edits go directly into code, verified via Bolt preview.
 
 ## Open questions & assumptions
 
-- What visual changes does the user want (colors, fonts, dark mode, spacing, etc.)?
+- What visual changes does the user want next (colors, fonts, spacing, card style, etc.)?
 - Should the red `#E30613` accent stay as primary color?
 - Any visual reference the user likes (site, app, logo)?
 - DB access questions (original Supabase URL/key vs. recreate) deferred, not resolved.
 - Apify key availability unknown; sync treated as optional.
-- Assumption: app is feature-complete; no structural changes requested yet.
+- Whether real photos should replace initial-based avatars in demo mode.
+- Assumption: app is feature-complete; current phase is visual refinement in demo mode.
