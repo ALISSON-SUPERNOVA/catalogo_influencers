@@ -492,7 +492,7 @@ export default function App() {
                   : "bg-transparent text-ink-soft hover:bg-canvas-muted hover:text-ink"
               }`}
             >
-              Modelos
+              UGC Creators
             </button>
           </div>
 

@@ -812,7 +812,7 @@ export default function AdminPanel({
                     className="w-full bg-canvas-subtle border border-line rounded-lg px-3 py-2 text-xs focus:outline-none h-[34px] cursor-pointer font-semibold"
                   >
                     <option value="catalogo">Influenciador</option>
-                    <option value="casting">Modelo</option>
+                    <option value="casting">UGC Creator</option>
                   </select>
                 </div>
 
@@ -998,7 +998,7 @@ export default function AdminPanel({
                         className="w-full bg-canvas-subtle border border-line rounded-lg px-3 py-2 text-xs focus:outline-none h-[34px] cursor-pointer font-semibold"
                       >
                         <option value="catalogo">Influenciador</option>
-                        <option value="casting">Modelo</option>
+                        <option value="casting">UGC Creator</option>
                       </select>
                     </div>
 
