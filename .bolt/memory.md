@@ -8,23 +8,28 @@
 
 ## Brand personality & voice
 
-- Not yet inferred.
+- Current design reads as light and minimalist; possible "Supernova" brand red suggests playful/bold identity, pending confirmation.
 
 ## Visual design & UX direction
 
-- Not yet inferred; app UI already exists (catalog with filters, tabs, favorites, admin panel). Observe actual styling once running.
+- Light theme: white/light-gray background, Inter font, red accent `#E30613` (likely Supernova brand color), black/red buttons and tabs.
+- All styling centralized in a single style file — color/typography changes propagate app-wide easily.
+- Key surfaces: login screen, filter sidebar (groups, sliders, search), catalog header (search, counter, sort), tabs, detail modal, admin panel.
 
 ## Decisions, constraints & rationale
 
-- Project was imported without node_modules; dependencies must be installed to run in preview.
-- Data layer is an **external Supabase** (created in original AI Studio environment): profiles, favorites, team passwords via Supabase Auth. No DB connected in current Bolt session — app shows "Erro de Conexão Crítico" with empty list until configured.
-- Two paths proposed for DB: (a) user supplies original Supabase URL + service role key as env secrets, or (b) recreate schema from scratch locally — app auto-seeds initial profiles on first run.
-- Instagram sync depends on an Apify API key from the original environment; optional — app works without it.
-- No rebuild needed; app is complete. Edits go directly into code and are verified via Bolt preview.
+- Visual-only work for now; **user explicitly deferred connecting the database** — no DB work until requested.
+- Without DB: login screen works, catalog shows "Erro de Conexão Crítico" / empty list in preview; visual adjustments still possible.
+- Instagram sync depends on an Apify API key from the original environment; optional.
+- Project imported without node_modules; dependencies must be installed for preview.
+- Data layer is external Supabase (from original AI Studio env): profiles, favorites, team passwords via Supabase Auth. App auto-seeds initial profiles if recreated locally.
+- No rebuild needed; edits go directly into code, verified via Bolt preview.
 
 ## Open questions & assumptions
 
-- Does the user still have access to the original Supabase project (URL + service role key), or should the DB be recreated from scratch? (Awaiting answer — defines the DB path.)
-- Does the user have the Apify key, or is Instagram sync deferred?
-- What is the first edit the user wants after the app is running?
-- Assumption: app is feature-complete as imported; no structural changes requested yet.
+- What visual changes does the user want (colors, fonts, dark mode, spacing, etc.)?
+- Should the red `#E30613` accent stay as primary color?
+- Any visual reference the user likes (site, app, logo)?
+- DB access questions (original Supabase URL/key vs. recreate) deferred, not resolved.
+- Apify key availability unknown; sync treated as optional.
+- Assumption: app is feature-complete; no structural changes requested yet.
