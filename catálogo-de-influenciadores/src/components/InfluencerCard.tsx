@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Heart, Instagram, Youtube, Twitch, Facebook, Video } from "lucide-react";
 import { Influencer } from "../types";
+import { formatFollowers } from "../utils/formatFollowers";
 
 interface InfluencerCardProps {
   key?: string | number;
@@ -20,17 +21,6 @@ export default function InfluencerCard({
     influencer.foto_url.trim() !== "" && 
     (influencer.foto_url.startsWith("http://") || influencer.foto_url.startsWith("https://")));
   
-  // Format followers dynamically (e.g. 1.2M or 450K or 950)
-  const formatFollowers = (num: number) => {
-    if (num >= 1000000) {
-      return `${(num / 1000000).toFixed(1).replace(".0", "")}M`;
-    }
-    if (num >= 1000) {
-      return `${(num / 1000).toFixed(0)}K`;
-    }
-    return num.toString();
-  };
-
   // Format currency (e.g. R$ 12.500,00)
   const formatCurrency = (val: number) => {
     return val.toLocaleString("pt-BR", {

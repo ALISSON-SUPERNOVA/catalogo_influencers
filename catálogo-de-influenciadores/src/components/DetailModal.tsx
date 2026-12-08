@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { X, Heart, ExternalLink, ShieldCheck, Clock, Award } from "lucide-react";
 import { Influencer } from "../types";
+import { formatFollowers } from "../utils/formatFollowers";
 
 interface DetailModalProps {
   influencer: Influencer | null;
@@ -29,12 +30,6 @@ export default function DetailModal({
   }, [onClose]);
 
   if (!influencer) return null;
-
-  const formatFollowers = (num: number) => {
-    if (num >= 1000000) return `${(num / 1000000).toFixed(2)}M`;
-    if (num >= 1000) return `${(num / 1000).toFixed(1)}K`;
-    return num.toString();
-  };
 
   const formatCurrency = (val: number) => {
     return val.toLocaleString("pt-BR", {
@@ -167,7 +162,7 @@ export default function DetailModal({
               <div className="bg-canvas-subtle border border-line rounded-lg p-4">
                 <span className="text-[10px] text-ink-soft uppercase block font-sans">Seguidores Reais</span>
                 <span className="text-xl font-sans font-semibold text-ink">
-                  {formatFollowers(influencer.seguidores)}
+                  {formatFollowers(influencer.seguidores, true)}
                 </span>
                 <span className="text-[8px] text-ink-soft block mt-1">Auditado por Apify API</span>
               </div>

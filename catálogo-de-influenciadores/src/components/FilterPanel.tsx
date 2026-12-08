@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { SlidersHorizontal, Lock, LogOut, Check, ChevronLeft, ChevronRight, ChevronDown, Heart } from "lucide-react";
+import { formatFollowers } from "../utils/formatFollowers";
 
 interface FilterPanelProps {
   categories: string[];
@@ -145,13 +146,6 @@ export default function FilterPanel({
 
   const toggleFavoritesView = () => {
     setActiveTab(activeTab === "favoritos" ? "catalogo" : "favoritos");
-  };
-
-  // Helper to format large numbers
-  const formatFollowers = (num: number) => {
-    if (num >= 1000000) return `${(num / 1000000).toFixed(1)}M`;
-    if (num >= 1000) return `${(num / 1000).toFixed(0)}K`;
-    return num.toString();
   };
 
   // Must match catalogo.calcular_classificacao()'s output exactly (lowercase, single word) —
@@ -389,11 +383,13 @@ export default function FilterPanel({
 
                 {/* Followers Range */}
                 <section className="space-y-2">
-                  <div className="flex justify-between items-baseline">
-                    <label className="text-[11px] font-semibold uppercase text-accent italic font-sans tracking-wider">
+                  {/* O valor por extenso ("4,6 milhões") nem sempre cabe ao lado do rótulo:
+                      nesse caso desce inteiro para a linha de baixo, alinhado à direita. */}
+                  <div className="flex flex-wrap justify-between items-baseline gap-x-2">
+                    <label className="text-[11px] font-semibold uppercase text-accent italic font-sans tracking-wider whitespace-nowrap">
                       05. Seguidores Mínimos
                     </label>
-                    <span className="text-[10px] font-sans font-semibold text-ink-soft">
+                    <span className="text-[10px] font-sans font-semibold text-ink-soft whitespace-nowrap ml-auto">
                       {minFollowers === 0 ? "Todos" : formatFollowers(minFollowers)}
                     </span>
                   </div>
